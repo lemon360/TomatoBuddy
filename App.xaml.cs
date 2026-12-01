@@ -13,6 +13,7 @@ public partial class App : System.Windows.Application
   instance = new Mutex(true, "Local\\TomatoBuddy.Desktop", out bool first);
   if (!first) { try { EventWaitHandle.OpenExisting("Local\\TomatoBuddy.Activate").Set(); } catch (WaitHandleCannotBeOpenedException) { System.Windows.MessageBox.Show("番茄小伴正在启动，请稍后从系统托盘打开。", "番茄小伴"); } Shutdown(); return; }
   var window = new MainWindow(); MainWindow = window; window.Show();
+  if (e.Args.Contains("--tray")) window.Hide();
   activation = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\TomatoBuddy.Activate");
   activationWait = ThreadPool.RegisterWaitForSingleObject(activation, (_, _) => Dispatcher.BeginInvoke(() => { window.Restore(); }), null, -1, false);
  }

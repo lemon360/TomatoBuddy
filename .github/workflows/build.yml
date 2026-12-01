@@ -8,6 +8,24 @@ on:
 permissions:
   contents: read
 jobs:
+  native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native app and test
+        shell: pwsh
+        run: ./native/build.ps1 -Test
+      - name: Package native app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release/native-package | Out-Null
+          Copy-Item release/native/TomatoBuddy.exe,LICENSE,NOTICE.md release/native-package/
+          Copy-Item native/README.md release/native-package/README.md
+          Copy-Item native/vendor/LICENSE.json release/native-package/JSON-LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TomatoBuddy-Native-Windows11-x64
+          path: release/native-package/
   build:
     runs-on: windows-latest
     steps:

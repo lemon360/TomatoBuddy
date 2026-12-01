@@ -1,5 +1,7 @@
 # 番茄小伴 · TomatoBuddy
 
+新增 **C++ 原生轻量预览版**：单文件运行，保留番茄专注、六种休息场景、托盘和本地统计。下载时选择带 `Native` 的包，使用和编译说明见 [native/README.md](native/README.md)，资源对照见 [性能验证](docs/native-performance.md)。原生版首次导入旧记录后单独保存，不覆盖旧版数据。
+
 [![Windows build](https://github.com/lemon360/TomatoBuddy/actions/workflows/build.yml/badge.svg)](https://github.com/lemon360/TomatoBuddy/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 

@@ -28,6 +28,7 @@ public sealed class RestOverlay : IDisposable
  public RestOverlay(string scene, bool preview, Action emergency)
  {
   this.scene = scene; this.preview = preview; this.emergency = emergency;
+  pulse.Interval = TimeSpan.FromMilliseconds(scene is "Dance" or "Plant" ? 50 : 1000);
   keyboardProc = KeyboardCallback;
   try { BuildWindows(); } catch { Dispose(); throw; }
   // Only ordinary task-switching shortcuts are intercepted. Secure attention and Task Manager remain available.
@@ -52,7 +53,7 @@ public sealed class RestOverlay : IDisposable
  private void DisplaysChanged(object? sender, EventArgs e) => System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { if (!disposed) BuildWindows(); });
  private void Tick(object? sender, EventArgs e)
  {
-  foreach (var w in windows) { w.Render(progress, remaining, animation.Elapsed.TotalSeconds, completed); w.EnsureTopmost(); }
+  foreach (var w in windows) { w.Render(progress, remaining, animation.Elapsed.TotalSeconds, completed); }
  }
  private IntPtr KeyboardCallback(int code, IntPtr message, IntPtr data)
  {
@@ -124,7 +125,7 @@ internal sealed class RestScreen : Window
  }
  private static TextBlock Label(string text, double size, string color) => new() { Text = text, FontSize = size, Foreground = B(color), HorizontalAlignment = System.Windows.HorizontalAlignment.Center, Margin = new Thickness(0, 17, 0, 0) };
  private static SolidColorBrush B(string text) => (SolidColorBrush)new BrushConverter().ConvertFromString(text)!;
- private static BitmapImage Asset(string name) => new(new Uri("pack://application:,,,/Assets/" + name));
+ private static BitmapImage Asset(string name) => BitmapAssets.Load(name, name == "icon.png" ? 128 : 512);
  public void Place(System.Drawing.Rectangle bounds) { handle = new WindowInteropHelper(this).Handle; SetWindowPos(handle, (IntPtr)(-1), bounds.X, bounds.Y, bounds.Width, bounds.Height, 0x0040); }
  public void EnsureTopmost() { if (!released && handle != IntPtr.Zero) SetWindowPos(handle, (IntPtr)(-1), 0, 0, 0, 0, 0x0013); }
  public void Render(double p, string time, double seconds, bool complete)

@@ -13,7 +13,7 @@ public partial class MainWindow : Window
  private readonly TimerEngine timer = new();
  private readonly LocalStore store = new();
  private readonly AppData data;
- private readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromMilliseconds(250) };
+ private readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(1) };
  private readonly Forms.NotifyIcon tray;
  private RestOverlay? overlay;
  private readonly RestReward reward = new();
@@ -22,13 +22,15 @@ public partial class MainWindow : Window
  private Window? restWindow;
  private TextBlock? restTime;
  private bool exiting;
+ private (int Seconds, Phase Phase, bool Running)? displayed;
+ private readonly Dictionary<string, SolidColorBrush> brushes = new();
  private string activeTask = "";
  private DateTime lastDate = DateTime.Today;
  public MainWindow()
  {
   InitializeComponent(); data = store.Load();
-  Icon = new BitmapImage(new Uri("pack://application:,,,/Assets/icon.png"));
-  try { HeroImage.Source = new BitmapImage(new Uri("pack://application:,,,/Assets/companion.png")); } catch { }
+  Icon = BitmapAssets.Load("icon.png", 64);
+  try { HeroImage.Source = BitmapAssets.Load("companion.png", 720); } catch { }
   TaskInput.Text = data.Settings.Task;
   timer.Select(Phase.Focus, Duration(Phase.Focus)); timer.Finished += OnFinished;
   tray = new Forms.NotifyIcon { Icon = System.Drawing.SystemIcons.Application, Text = "番茄小伴 · 准备专注", Visible = true };
@@ -44,7 +46,7 @@ public partial class MainWindow : Window
   clock.Start(); RefreshTimer(); RefreshStats();
   if (store.Warning != null) StatusLabel.Text = store.Warning;
  }
- private static SolidColorBrush Brush(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+ private SolidColorBrush Brush(string hex) { if (!brushes.TryGetValue(hex, out var brush)) { brush = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!; brush.Freeze(); brushes.Add(hex, brush); } return brush; }
  private TimeSpan Duration(Phase phase) => TimeSpan.FromMinutes(phase switch { Phase.Focus => data.Settings.Focus, Phase.ShortBreak => data.Settings.ShortBreak, _ => data.Settings.LongBreak });
  private string PhaseName => timer.Phase == Phase.Focus ? "专注" : timer.Phase == Phase.ShortBreak ? "短休息" : "长休息";
  private void Persist() { if (!store.Save(data)) StatusLabel.Text = store.Warning; }
@@ -69,7 +71,7 @@ public partial class MainWindow : Window
   StrictRestInput.IsChecked = none ? false : data.Settings.StrictRest;
   StrictRestInput.ToolTip = none ? "选择无时，不会强制全屏或拦截快捷键。" : null;
  }
- private void Page(UIElement target) { FocusPage.Visibility = StatsPage.Visibility = SettingsPage.Visibility = Visibility.Collapsed; target.Visibility = Visibility.Visible; }
+ private void Page(UIElement target) { displayed = null; FocusPage.Visibility = StatsPage.Visibility = SettingsPage.Visibility = Visibility.Collapsed; target.Visibility = Visibility.Visible; }
  private void SelectPhase(object sender, RoutedEventArgs e)
  {
   if (RestLocked) return;
@@ -113,7 +115,12 @@ public partial class MainWindow : Window
  {
   var seconds = Math.Max(0, (int)Math.Ceiling(timer.Remaining.TotalSeconds)); var text = $"{seconds / 60:00}:{seconds % 60:00}";
   if (!restTransition) overlay?.Update(1 - timer.Remaining.TotalSeconds / timer.Duration.TotalSeconds, text);
-  TimeLabel.Text = text; restTime?.SetCurrentValue(TextBlock.TextProperty, text + (timer.Running ? "" : " · 已暂停"));
+  restTime?.SetCurrentValue(TextBlock.TextProperty, text + (timer.Running ? "" : " · 已暂停"));
+  var signature = (seconds, timer.Phase, timer.Running);
+  if (displayed == signature) return; displayed = signature;
+  tray.Text = $"番茄小伴 · {PhaseName} {text}";
+  if (!IsVisible || WindowState == WindowState.Minimized || FocusPage.Visibility != Visibility.Visible) { displayed = null; return; }
+  TimeLabel.Text = text;
   Title = timer.Running ? $"{text} · {PhaseName} — 番茄小伴" : "番茄小伴 · 把时间留给喜欢的事";
   tray.Text = $"番茄小伴 · {PhaseName} {text}";
   PhaseLabel.Text = timer.Running ? (timer.Phase == Phase.Focus ? "专心当下，慢慢发光" : "看看远方，松一口气") : "准备好了，随时开始";
