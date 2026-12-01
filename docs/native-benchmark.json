@@ -1,0 +1,72 @@
+[
+  {
+    "Case": "WPF original window idle",
+    "WarmupSeconds": 5,
+    "SampleSeconds": 10.1319956,
+    "WorkingSetMiB": 178.34,
+    "PrivateCommitMiB": 131.65,
+    "CpuSingleCorePercent": 2.928,
+    "CpuWholeMachinePercent": 0.183,
+    "LogicalProcessors": 16
+  },
+  {
+    "Case": "WPF optimized window idle",
+    "WarmupSeconds": 5,
+    "SampleSeconds": 10.1160464,
+    "WorkingSetMiB": 169.89,
+    "PrivateCommitMiB": 118.16,
+    "CpuSingleCorePercent": 0.154,
+    "CpuWholeMachinePercent": 0.01,
+    "LogicalProcessors": 16
+  },
+  {
+    "Case": "WPF optimized tray idle",
+    "WarmupSeconds": 5,
+    "SampleSeconds": 10.1207903,
+    "WorkingSetMiB": 140.55,
+    "PrivateCommitMiB": 88.02,
+    "CpuSingleCorePercent": 0.0,
+    "CpuWholeMachinePercent": 0.0,
+    "LogicalProcessors": 16
+  },
+  {
+    "Case": "Native window idle",
+    "WarmupSeconds": 5,
+    "SampleSeconds": 10.1269333,
+    "WorkingSetMiB": 26.79,
+    "PrivateCommitMiB": 7.41,
+    "CpuSingleCorePercent": 0.0,
+    "CpuWholeMachinePercent": 0.0,
+    "LogicalProcessors": 16
+  },
+  {
+    "Case": "Native tray counting",
+    "WarmupSeconds": 5,
+    "SampleSeconds": 10.1277974,
+    "WorkingSetMiB": 12.56,
+    "PrivateCommitMiB": 2.06,
+    "CpuSingleCorePercent": 0.154,
+    "CpuWholeMachinePercent": 0.01,
+    "LogicalProcessors": 16
+  },
+  {
+    "Case": "Native warm tray counting",
+    "WarmupSeconds": 5,
+    "SampleSeconds": 10.135099,
+    "WorkingSetMiB": 21.46,
+    "PrivateCommitMiB": 4.34,
+    "CpuSingleCorePercent": 0.0,
+    "CpuWholeMachinePercent": 0.0,
+    "LogicalProcessors": 16
+  },
+  {
+    "Case": "Native dance break",
+    "WarmupSeconds": 5,
+    "SampleSeconds": 10.1242583,
+    "WorkingSetMiB": 25.38,
+    "PrivateCommitMiB": 9.37,
+    "CpuSingleCorePercent": 18.053,
+    "CpuWholeMachinePercent": 1.128,
+    "LogicalProcessors": 16
+  }
+]
